@@ -188,6 +188,20 @@ const TIERS = {
   limitless: {n:"35mm film", s:"35mm film snapshot, visible grain, flat colour, exposure slightly off, fine facial hair and visible pores, uneven skin tone, caught mid-movement, nothing retouched",
                              cf:"35mm film snapshot, visible grain, flat colour, exposure slightly off, uneven skin tone, caught mid-movement, nothing retouched"}
 };
+/* Optional style layer on top of a tier, ported from retake-studio's LOOKS
+   (renamed STYLES here - LOOKS already names the avatar trait picklists above).
+   Pure lighting/medium wording, no skin or body descriptors, so it needs no
+   separate Cloudflare rewording - same string works on both backends. */
+const STYLES = {
+  film35:  {n:"35mm film",     s:"soft highlights, fine grain, natural colour"},
+  neon:    {n:"Neon night",    s:"night scene lit by neon signs, wet reflections, deep shadows"},
+  golden:  {n:"Golden hour",   s:"low warm sun, long shadows, light haze"},
+  studio:  {n:"Studio product",s:"clean studio lighting on a seamless background, crisp detail"},
+  bw:      {n:"Black and white",s:"high-contrast black and white photography"},
+  anime:   {n:"Anime",         s:"hand-drawn anime with clean line work and painted backgrounds"},
+  clay:    {n:"Clay",          s:"stop-motion clay figures on a handmade miniature set"},
+  water:   {n:"Watercolour",   s:"loose watercolour on textured paper"}
+};
 const QUALITY_SPAM = /\b(photorealistic|photo-realistic|hyperrealistic|ultra[- ]?detailed|highly detailed|8k|4k|masterpiece|flawless|perfect skin|stunning|award[- ]winning)\b/i;
 const RATIOS = {"4:5":[896,1120],"1:1":[1024,1024],"9:16":[768,1344]};
 const MOVES = {
@@ -245,10 +259,10 @@ function buildLook(m){
   return `${m.age} year old ${m.origin} woman, ${m.hair}, ${m.eyes}, ${m.build}, ${m.vibe}`;
 }
 /** The identity lock: look + seed are frozen, never re-derived. */
-function composePrompt(av, scene, tier){
+function composePrompt(av, scene, tier, look){
   if(!av || !av.look) throw new Error("avatar look missing");
   const t = TIERS[tier];
-  return [av.look, scene, (onCF() && t.cf) || t.s].filter(Boolean).join(", ");
+  return [av.look, scene, (onCF() && t.cf) || t.s, look && STYLES[look] && STYLES[look].s].filter(Boolean).join(", ");
 }
 function sanitize(p){
   const t = String(p||"").trim();
@@ -912,6 +926,7 @@ function viewStudio(v){
       <div class="grid2" style="margin-top:16px">
         <label class="fld"><span>Frame</span><select id="ratio">${Object.keys(RATIOS).map(r=>`<option>${r}</option>`).join("")}</select></label>
         <label class="fld"><span>Quality</span><select id="tier">${Object.entries(TIERS).map(([k,t])=>`<option value="${k}"${k==="hq"?" selected":""}>${t.n}</option>`).join("")}</select></label>
+        <label class="fld"><span>Style</span><select id="look"><option value="">None</option>${Object.entries(STYLES).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join("")}</select></label>
         <label class="fld"><span>Shots</span><select id="count"><option>1</option><option selected>2</option><option>4</option></select></label>
       </div>
       <div class="row" style="align-items:center">
@@ -928,13 +943,14 @@ function viewStudio(v){
     const err = document.getElementById("err"); err.className="warn"; err.textContent="";
     if(!chk.ok){ err.textContent = chk.why; return; }
     const r = document.getElementById("ratio").value, tier = document.getElementById("tier").value;
+    const style = document.getElementById("look").value;
     const n = +document.getElementById("count").value, [w,h]=RATIOS[r];
     const out = document.getElementById("out");
     for(let i=0;i<n;i++){
       const seed = av.seed + Date.now()%1000 + i*7919;
-      const prompt = composePrompt(av, chk.text, tier);
+      const prompt = composePrompt(av, chk.text, tier, style);
       const locked = onCF() ? cfHoldsFace() : (av.ref && API_KEY && modelTakesRef());
-      const it = {id:uid(), av:av.id, kind:"img", prompt, scene:chk.text, tier, w, h, seed,
+      const it = {id:uid(), av:av.id, kind:"img", prompt, scene:chk.text, tier, style, w, h, seed,
                   url: onCF() ? "" : imgURL(prompt,w,h,seed),
                   gen: onCF() ? {model:CF_MODEL, prompt, seed, w, h} : null,
                   ratio:r, made:Date.now(), hooks:[], locked:!!locked};
@@ -950,7 +966,7 @@ function viewStudio(v){
         <button class="btn sm" data-dl>Download</button><button class="btn sm" data-pr>Prompt</button></div>`);
       el.querySelector("[data-dl]").onclick=e=>{e.stopPropagation();downloadItem(it);};
       el.querySelector("[data-pr]").onclick=e=>{e.stopPropagation();modal("Prompt",`<div class="pre">${esc(it.prompt)}</div>
-        <p class="hint" style="margin-top:10px">seed ${it.seed} &middot; ${it.w}&times;${it.h} &middot; ${TIERS[it.tier].n}</p>`);};
+        <p class="hint" style="margin-top:10px">seed ${it.seed} &middot; ${it.w}&times;${it.h} &middot; ${TIERS[it.tier].n}${it.style && STYLES[it.style] ? " &middot; "+esc(STYLES[it.style].n) : ""}</p>`);};
     }
     save(); toast(n+" shot"+(n>1?"s":"")+" queued");
   };
@@ -1215,6 +1231,10 @@ function selftest(){
      ()=>{const o=composePrompt(av,"x","limitless");
           return o.includes(onCF()?TIERS.limitless.cf:TIERS.limitless.s);});
   ok("composePrompt throws without a look", ()=>{try{composePrompt({},"x","hq");return false;}catch(e){return true;}});
+  ok("composePrompt appends the chosen STYLES preset", ()=>composePrompt(av,"x","hq","golden").includes(STYLES.golden.s));
+  ok("composePrompt is unchanged with no style picked", ()=>composePrompt(av,"x","hq")===composePrompt(av,"x","hq",""));
+  ok("every STYLES preset avoids skin/body wording the CF filter trips on",
+     ()=>Object.values(STYLES).every(l=>!/\b(pore|skin|blemish|nude|naked)\b/i.test(l.s)));
   ok("imgURL pins the avatar seed", ()=>imgURL("p",10,20,av.seed).includes("seed=4242"));
   ok("imgURL encodes the prompt", ()=>imgURL("a b, c",10,20,1).includes("a%20b%2C%20c"));
   ok("cfAddUsed accumulates for today", ()=>{
