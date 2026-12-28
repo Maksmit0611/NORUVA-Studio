@@ -60,6 +60,22 @@ const MODELS = {
       return f;
     },
     neurons: o => 26.05 * tiles(o.width, o.height) + 5.37 * (o.ref ? 1 : 0)
+  },
+  /* Bigger sibling of klein4b: 9B params, same multipart request shape.
+     Pricing read from developers.cloudflare.com/workers-ai/platform/pricing/
+     on 2026-12-28: 1363.64 neurons/MP output, 181.82 neurons/MP input image.
+     At 512x512 (0.25 MP) that is 340.91 + 45.46 per reference = ~386/shot,
+     ~13x klein4b's price for presumably sharper detail. Also NEVER RUN. */
+  klein9b: {
+    id: "@cf/black-forest-labs/flux-2-klein-9b",
+    label: "FLUX.2 Klein 9B", seed: true, ref: true, form: true, maxRef: 4,
+    unproven: true,
+    fields: o => {
+      const f = { prompt: o.prompt, width: String(o.width), height: String(o.height) };
+      if (o.seed != null) f.seed = String(o.seed);
+      return f;
+    },
+    neurons: o => 340.91 * tiles(o.width, o.height) + 45.46 * (o.ref ? 1 : 0)
   }
 };
 

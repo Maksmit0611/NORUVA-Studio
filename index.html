@@ -335,7 +335,11 @@ const CF_MODELS = {
      with a canned image. If it works it is worth more than the rest combined:
      ~318 shots a day WITH a reference image, against Leonardo's twelve. */
   klein4b: {n:"FLUX.2 Klein 4B", neurons:31, max:512, seed:true, neg:false, unproven:true,
-            d:"UNTESTED - takes a reference photo, ~318 shots a day if it works"}
+            d:"UNTESTED - takes a reference photo, ~318 shots a day if it works"},
+  /* Added 2026-12-28, priced from Cloudflare's published per-MP rate (see
+     src/worker.js). Bigger model than klein4b, far fewer shots a day. */
+  klein9b: {n:"FLUX.2 Klein 9B", neurons:386, max:512, seed:true, neg:false, unproven:true,
+            d:"UNTESTED - bigger Klein, sharper detail claimed, ~25 shots a day if it works"}
 };
 /* Both Leonardo models bill per 512x512 tile, and the tile count is
    ceil(w/512) * ceil(h/512). Holding the long side at 512 keeps every ratio we
