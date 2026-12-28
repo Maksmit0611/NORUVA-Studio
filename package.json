@@ -1,0 +1,8 @@
+{
+  "name": "noura-studio",
+  "private": true,
+  "version": "1.0.0",
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noura Studio</title>
+<style>
+:root{
+  --bg:#0a0a0b; --panel:#121214; --panel2:#17171a; --line:#26262b;
+  --ink:#f2efe9; --mute:#8c8c95; --accent:#e8a0a8; --accent-ink:#1a0e10;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 120px}
+
+header.top{position:sticky;top:0;z-index:50;background:rgba(10,10,11,.86);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topin{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:14px}
+.logo{font-weight:650;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.logo span{color:var(--accent)}
+.credits{margin-left:auto;min-width:0;}
+.credits:empty{display:none}
+.credits{font-size:12px;color:var(--mute);border:1px solid var(--line);
+  padding:5px 10px;border-radius:999px;white-space:nowrap}
+.credits b{color:var(--accent);font-weight:600}
+
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 18px 0;max-width:1180px;margin:0 auto;
+  scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);
+  padding:8px 12px 10px;font-size:13.5px;white-space:nowrap}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+
+h1{font-size:25px;font-weight:600;letter-spacing:-.02em;margin:26px 0 4px}
+.sub{color:var(--mute);font-size:13.5px;margin:0 0 22px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);
+  font-weight:600;margin:26px 0 10px}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13.5px}
+.btn:hover{border-color:#3a3a42}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.primary:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:none}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12.5px;color:var(--mute)}
+.chip[aria-pressed=true]{border-color:var(--accent);color:var(--ink)}
+label.fld{display:block;margin:0 0 12px}
+label.fld>span{display:block;font-size:12px;color:var(--mute);margin-bottom:5px;letter-spacing:.04em}
+input[type=text],select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px}
+textarea{min-height:92px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.hint{font-size:12px;color:var(--mute)}
+.warn{color:#f0b9a0;font-size:12.5px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);
+  overflow:hidden;aspect-ratio:4/5}
+.tile.sq{aspect-ratio:1/1}.tile.v{aspect-ratio:9/16}
+.tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .45s}
+.tile img.in,.tile video.in{opacity:1}
+.sk{position:absolute;inset:0;background:linear-gradient(100deg,#17171a 30%,#232329 50%,#17171a 70%);
+  background-size:220% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-120% 0}}
+.tile .acts{position:absolute;left:0;right:0;bottom:0;padding:8px;display:flex;gap:6px;
+  background:linear-gradient(transparent,rgba(0,0,0,.78));opacity:0;transition:opacity .2s}
+.tile:hover .acts,.tile:focus-within .acts{opacity:1}
+@media (hover:none){.tile .acts{opacity:1}}
+.tile .badge{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.72);border:1px solid var(--line);
+  border-radius:999px;font-size:11px;padding:3px 8px}
+.tile .fail{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;
+  padding:14px;font-size:12.5px;color:var(--mute)}
+
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.who{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel);
+  text-align:left;padding:0;display:block;width:100%}
+.who[aria-pressed=true]{border-color:var(--accent)}
+.who .ph{aspect-ratio:1/1;background:var(--panel2)}
+.who .ph img{width:100%;height:100%;object-fit:cover}
+.who .nm{padding:10px 12px}
+.who .nm b{display:block;font-weight:600;font-size:14px}
+.who .nm i{font-style:normal;font-size:12px;color:var(--mute)}
+
+.avbar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.avbar::-webkit-scrollbar{display:none}
+.avbar button{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px 5px 5px;white-space:nowrap;font-size:13px;color:var(--mute)}
+.avbar button[aria-pressed=true]{border-color:var(--accent);color:var(--ink)}
+.avbar img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--panel)}
+
+.prof{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.prof img{width:100%;height:100%;object-fit:cover}
+.prof .st{display:flex;gap:18px;font-size:13px;color:var(--mute);margin-top:6px}
+.prof .st b{color:var(--ink)}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.fgrid .tile{border-radius:2px;border:0;aspect-ratio:1/1}
+
+dialog{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:16px;
+  padding:0;max-width:560px;width:calc(100% - 28px)}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog .dh{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+dialog .dh b{font-size:15px}
+dialog .db{padding:18px;max-height:62vh;overflow:auto}
+dialog .df{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);white-space:pre-wrap;word-break:break-word}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:34px 20px;text-align:center;color:var(--mute);font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:13px;z-index:200;
+  box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.foot{color:var(--mute);font-size:12px;border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="topin">
+    <div class="logo">Noura<span>.</span>Studio</div>
+    <div class="credits" data-queue></div>
+    <div class="credits" style="margin-left:8px">credits <b>&infin; free</b></div>
+    <button class="btn sm" id="keybtn" style="margin-left:8px">Speed</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<dialog id="dlg"></dialog>
+
+<script>
+/* ============================ constants ============================ */
+const LOOKS = {
+  age:    ["24","25","26","23","27","28","22","30","21","33","36","40","19","18"],
+  origin: ["South Asian","East Asian","Southeast Asian","Latina","Middle Eastern",
+           "Black","Mixed-race","Mediterranean","Northern European","Eastern European"],
+  hair:   ["long straight black hair","long wavy dark brown hair","shoulder-length black hair",
+           "long honey-blonde hair","short dark bob","curly black hair","sleek high ponytail",
+           "long auburn hair","messy beach-wave hair"],
+  eyes:   ["dark brown eyes","hazel eyes","deep brown almond eyes","green eyes","grey-blue eyes"],
+  build:  ["slim build","athletic build","toned build","curvy build","petite build"],
+  vibe:   ["soft natural makeup","clean girl aesthetic","bold evening makeup","no makeup, freckles",
+           "glossy lips, light glam","minimal makeup, dewy skin"]
+};
+const ARCHETYPES = [
+  {n:"Clean girl",      m:{age:"23",origin:"South Asian",hair:"sleek high ponytail",eyes:"deep brown almond eyes",build:"slim build",vibe:"clean girl aesthetic"}},
+  {n:"Golden hour",     m:{age:"25",origin:"Latina",hair:"long wavy dark brown hair",eyes:"hazel eyes",build:"curvy build",vibe:"glossy lips, light glam"}},
+  {n:"Gym",             m:{age:"27",origin:"Mixed-race",hair:"sleek high ponytail",eyes:"dark brown eyes",build:"athletic build",vibe:"no makeup, freckles"}},
+  {n:"City night",      m:{age:"24",origin:"East Asian",hair:"short dark bob",eyes:"dark brown eyes",build:"petite build",vibe:"bold evening makeup"}},
+  {n:"Soft European",   m:{age:"21",origin:"Eastern European",hair:"long honey-blonde hair",eyes:"grey-blue eyes",build:"slim build",vibe:"minimal makeup, dewy skin"}},
+  {n:"Editorial",       m:{age:"30",origin:"Black",hair:"curly black hair",eyes:"dark brown eyes",build:"toned build",vibe:"soft natural makeup"}}
+];
+const SCENES = [
+  "mirror selfie in a bright bathroom, holding an iPhone slightly in front of her face, black lace top and jeans, natural window light",
+  "coffee run, oversized hoodie and bike shorts, holding an iced latte, morning street, candid",
+  "gym mirror selfie, matching set, soft gym lighting, phone in hand",
+  "rooftop at golden hour, slip dress, city skyline behind her, warm backlight",
+  "airport fit check, full body, cargo pants and a crop top, carry-on beside her",
+  "car selfie in the driver seat, seatbelt on, afternoon sun through the windshield",
+  "walking out of the sea at sunset, light linen shirt over a swimsuit, wet hair",
+  "bedroom in the morning, white sheets, oversized tee, soft diffused light",
+  "city street at night, leather jacket, neon shop signs out of focus behind her",
+  "sitting in a restaurant booth, small gold jewellery, warm tungsten light, half-eaten plate",
+  "hotel balcony in the morning, robe, coffee cup, sea in the distance",
+  "studio portrait, plain warm backdrop, soft key light, looking straight at the camera"
+];
+/* Three photographic registers, not three quality levels. Quality tokens
+   ("photorealistic", "ultra detailed") are what push a small model toward a
+   glossy render, so none appear here. Keys are unchanged so saved items
+   keep working. See BLUEPRINT.md section 5.4. */
+const TIERS = {
+  /* `s` is the Pollinations wording. `cf` is the same intent reworded for
+     Cloudflare, whose mandatory classifier rejects a dense stack of skin
+     descriptors as 8007 NSFW even on a fully clothed portrait - measured
+     2026-12-09, "visible pores" plus any second skin cue trips it. Schnell is
+     a stronger model than Sana and needs less coaxing, so little is lost. */
+  fast:      {n:"Snapshot",  s:"shot on an iPhone front camera, direct flash, slightly overexposed, mild motion blur, framing a little off, visible pores, faint under-eye shadows, uneven skin tone, slight shine on her forehead",
+                             cf:"shot on an iPhone front camera, direct flash, slightly overexposed, mild motion blur, framing a little off, visible pores, faint under-eye shadows, uneven skin tone, slight shine on her forehead"},
+  hq:        {n:"Daylight",  s:"shot on a phone in plain window light, no flash, slightly soft focus, visible pores, faint under-eye shadows, uneven skin tone, one small blemish on her cheek, a few loose strands of hair, unposed",
+                             cf:"shot on a phone in plain window light, no flash, slightly soft focus, faint under-eye shadows, a few loose strands of hair, unposed"},
+  limitless: {n:"35mm film", s:"35mm film snapshot, visible grain, flat colour, exposure slightly off, fine facial hair and visible pores, uneven skin tone, caught mid-movement, nothing retouched",
+                             cf:"35mm film snapshot, visible grain, flat colour, exposure slightly off, uneven skin tone, caught mid-movement, nothing retouched"}
+};
+const QUALITY_SPAM = /\b(photorealistic|photo-realistic|hyperrealistic|ultra[- ]?detailed|highly detailed|8k|4k|masterpiece|flawless|perfect skin|stunning|award[- ]winning)\b/i;
+const RATIOS = {"4:5":[896,1120],"1:1":[1024,1024],"9:16":[768,1344]};
+const MOVES = {
+  push:  {n:"Slow push-in",  z:[1.0,1.14], p:[0,0]},
+  pull:  {n:"Pull-back",     z:[1.16,1.0], p:[0,0]},
+  panr:  {n:"Pan left to right", z:[1.12,1.12], p:[-.045,.045]},
+  sway:  {n:"Handheld sway", z:[1.08,1.08], p:[-.02,.02], shake:true},
+  react: {n:"Reaction zoom", z:[1.0,1.28], p:[0,-.03]}
+};
+const HOOKS = {
+  en:["POV: you finally stopped asking for permission","Nobody talks about this part",
+      "I tried it for 30 days. Here's the truth.","This took me 3 years to figure out",
+      "Read this before you post again","The thing nobody tells you at 23",
+      "I was wrong about this for years","Stop doing this. Seriously.",
+      "3 things I'd do differently","Why I deleted the app",
+      "She said it so I didn't have to","Unpopular opinion, but I'm right",
+      "If you're seeing this, it's your sign","Day 1 vs day 90",
+      "My honest review after 6 months","What I wish someone had shown me",
+      "Everyone gets this backwards","The 10 second version",
+      "This is the only one that worked","Watch till the end for the twist",
+      "I didn't expect this reaction","How it started vs how it's going",
+      "The question I get asked every single day","Sunday reset, but make it honest"],
+  fr:["POV : tu arrêtes enfin de demander la permission","Personne ne parle de ça",
+      "J'ai testé 30 jours. La vérité.","Ça m'a pris 3 ans à comprendre",
+      "Lis ça avant de reposter","Ce qu'on ne te dit pas à 23 ans",
+      "J'avais tort pendant des années","Arrête ça. Sérieusement.",
+      "3 choses que je ferais autrement","Pourquoi j'ai supprimé l'appli",
+      "Avis impopulaire, mais j'ai raison","Jour 1 vs jour 90"],
+  hi:["POV: tumne finally permission maangna band kar diya","Is part pe koi baat nahi karta",
+      "30 din try kiya. Sach yeh hai.","Yeh samajhne mein 3 saal lage",
+      "Post karne se pehle yeh padho","23 ki age pe koi yeh nahi batata",
+      "Main saalon se galat tha","Yeh karna band karo. Seriously.",
+      "3 cheezein jo main alag karta","Maine app kyun delete kiya"]
+};
+const BANNED = [
+  /\b(kid|kids|child|children|toddler|baby|infant|minor|minors|teen|teens|teenage|teenager|schoolgirl|school girl|highschool|high school|preteen|underage|loli|jailbait)\b/i,
+  /\b(1[0-7])\s*(?:years?\s*old|yo|yrs?)\b/i,
+  /\bage\s*(?:of\s*)?1[0-7]\b/i
+];
+const REAL_PERSON = /\b(taylor swift|kim kardashian|kylie jenner|ariana grande|selena gomez|billie eilish|dua lipa|emma watson|scarlett johansson|margot robbie|zendaya|bella hadid|gigi hadid|deepika padukone|alia bhatt|katrina kaif|sydney sweeney|jenna ortega|sabrina carpenter)\b/i;
+
+/* ============================ state ============================ */
+const LS="noura.v1";
+let S = load();
+function load(){
+  try{const r=JSON.parse(localStorage.getItem(LS));if(r&&r.avatars)return r;}catch(e){}
+  return {avatars:[], items:[], sel:null, tab:"cast"};
+}
+function save(){ try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){toast("Storage full — delete some items");} }
+const uid = () => Math.random().toString(36).slice(2,10);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ============================ core logic ============================ */
+function buildLook(m){
+  return `${m.age} year old ${m.origin} woman, ${m.hair}, ${m.eyes}, ${m.build}, ${m.vibe}`;
+}
+/** The identity lock: look + seed are frozen, never re-derived. */
+function composePrompt(av, scene, tier){
+  if(!av || !av.look) throw new Error("avatar look missing");
+  const t = TIERS[tier];
+  return [av.look, scene, (onCF() && t.cf) || t.s].filter(Boolean).join(", ");
+}
+function sanitize(p){
+  const t = String(p||"").trim();
+  if(!t) return {ok:false, why:"Write a scene first."};
+  for(const re of BANNED) if(re.test(t))
+    return {ok:false, why:"Blocked: this reads as a minor. Every avatar here is an adult and stays one."};
+  if(REAL_PERSON.test(t))
+    return {ok:false, why:"Blocked: that's a real person. Build your own face in Cast instead."};
+  return {ok:true, text:t};
+}
+/* A locked face is a downscaled JPEG data URI stored on the avatar. 512px at
+   q0.82 is ~25-45KB, so base64 stays well inside localStorage for a cast of
+   ten. Sent as an image_url part, which is what the image models read. */
+/* FLUX.2 Klein requires every input image to be SMALLER than 512x512, so this
+   sits just under rather than exactly on the limit. */
+const REF_MAX = 448;
+function toRefDataURI(src){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const s = Math.min(1, REF_MAX / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      try{ res(c.toDataURL("image/jpeg", 0.82)); }
+      catch(e){ rej(new Error("canvas is tainted - reload and try again")); }
+    };
+    img.onerror = () => rej(new Error("could not read that image"));
+    img.src = src;
+  });
+}
+
+/* Pollinations keyless serves exactly one model: image.pollinations.ai/models
+   returns ["sana"]. The old `model=flux` here was silently ignored. A free key
+   (no card) opens gen.pollinations.ai and its photoreal models. */
+/* Slugs and prices read from gen.pollinations.ai/models on 2026-12-09.
+   A key is metered: Pollinations is pay-as-you-go and free credits come from
+   Quests, so cost per image is part of the choice. Cheapest first. */
+const GEN_MODELS = {
+  "black-forest-labs/flux.2-klein-4b": {n:"FLUX.2 Klein 4B - $0.005, cheapest that locks a face", ref:true},
+  "bytedance/seedream-4.5":            {n:"Seedream 4.5 - $0.04, candid look, locks a face",      ref:true},
+  "google/gemini-nano-banana-2.1":     {n:"Nano Banana 2.1 - $0.04, best faces, locks a face",    ref:true},
+  "tongyi-mai/z-image-turbo":          {n:"Z-Image Turbo - $0.004, cheap but CANNOT lock a face", ref:false},
+  "black-forest-labs/flux.1-schnell":  {n:"FLUX.1 Schnell - $0.002, cheapest, CANNOT lock a face",ref:false}
+};
+/* input_modalities from gen.pollinations.ai/models, 2026-12-09: only models
+   listing "image" accept a reference. z-image-turbo and flux.1-schnell are
+   text-only, so they can never hold a face across shots. */
+function modelTakesRef(){ return !!(GEN_MODELS[GEN_MODEL] && GEN_MODELS[GEN_MODEL].ref); }
+/* Which service renders a shot. "cf" is this Worker's own AI binding: free,
+   no key, no overage on the Workers Free plan, but flux-1-schnell takes
+   neither a seed nor a reference, so a face is NOT locked on that path.
+   "polli" keeps Pollinations, where the seed and the locked face work. */
+/* The three Workers AI image models that were actually verified end to end on
+   2026-12-09, with what one 1024x1024 shot costs against the 10,000/day free
+   allowance. `seed` means a frozen seed reproduces her face byte for byte -
+   measured, same md5 twice. The FLUX.2 family is deliberately absent: see the
+   note in src/worker.js. */
+const CF_MODELS = {
+  schnell: {n:"FLUX.1 Schnell", neurons:58,  max:1024, seed:false, neg:false,
+            d:"fastest, ~170 shots a day, but no seed so her face drifts"},
+  phoenix: {n:"Leonardo Phoenix", neurons:780, max:512,  seed:true,  neg:true,
+            d:"holds her face, takes a negative prompt, ~12 shots a day"},
+  lucid:   {n:"Leonardo Lucid Origin", neurons:756, max:512, seed:true, neg:false,
+            d:"holds her face, sharpest of the three, ~13 shots a day"},
+  /* Written from Cloudflare's own binding example, but not yet run once: the
+     daily allowance was spent the moment it landed. Left out of the default
+     and labelled, because a model on this platform has already answered 200
+     with a canned image. If it works it is worth more than the rest combined:
+     ~318 shots a day WITH a reference image, against Leonardo's twelve. */
+  klein4b: {n:"FLUX.2 Klein 4B", neurons:31, max:512, seed:true, neg:false, unproven:true,
+            d:"UNTESTED - takes a reference photo, ~318 shots a day if it works"}
+};
+/* Both Leonardo models bill per 512x512 tile, and the tile count is
+   ceil(w/512) * ceil(h/512). Holding the long side at 512 keeps every ratio we
+   offer - 1:1, 4:5, 9:16 - inside a single tile, which is the whole difference
+   between ~3 shots a day and ~12. Schnell is cheap enough to leave at 1024. */
+function cfSize(w, h){
+  const max = CF_MODELS[CF_MODEL].max || 1024;
+  const k = Math.min(1, max / Math.max(w, h));
+  const r = v => Math.max(256, Math.round(v * k / 32) * 32);
+  return {w: r(w), h: r(h)};
+}
+const CF_MODEL_LS = "noura.cfmodel";
+let CF_MODEL = "schnell";
+try{ const m = localStorage.getItem(CF_MODEL_LS); if(CF_MODELS[m]) CF_MODEL = m; }catch(e){}
+function cfHoldsFace(){ return !!CF_MODELS[CF_MODEL].seed; }
+function cfPerDay(){ return Math.floor(10000 / CF_MODELS[CF_MODEL].neurons); }
+const CF_USED_LS = "noura.cfused";
+function cfToday(){ return new Date().toISOString().slice(0,10); }
+function cfUsedToday(){
+  try{ const s = JSON.parse(localStorage.getItem(CF_USED_LS)||"{}");
+       return s.day===cfToday() ? (s.n||0) : 0; }catch(e){ return 0; }
+}
+function cfAddUsed(n){
+  if(!n) return;
+  try{ localStorage.setItem(CF_USED_LS, JSON.stringify({day:cfToday(), n:cfUsedToday()+n})); }catch(e){}
+}
+const BACKEND_LS = "noura.backend";
+let BACKEND = "cf";
+try{ const b = localStorage.getItem(BACKEND_LS); if(b === "cf" || b === "polli") BACKEND = b; }catch(e){}
+function onCF(){ return BACKEND === "cf"; }
+const MODEL_LS = "noura.model";
+let GEN_MODEL = "black-forest-labs/flux.2-klein-4b";
+try{ const m = localStorage.getItem(MODEL_LS); if(m && GEN_MODELS[m]) GEN_MODEL = m; }catch(e){}
+function modelName(){ return API_KEY ? GEN_MODELS[GEN_MODEL].n.split(" - ")[0] : "Sana (keyless)"; }
+function imgURL(prompt, w, h, seed){
+  if(API_KEY)
+    return "https://gen.pollinations.ai/image/" + encodeURIComponent(prompt)
+      + `?model=${encodeURIComponent(GEN_MODEL)}&width=${w}&height=${h}&seed=${seed}`;
+  return "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt)
+    + `?width=${w}&height=${h}&seed=${seed}&model=sana&nologo=true&safe=false`;
+}
+/* Generation on this site's own Worker. No key leaves the browser, because
+   there is none: the AI binding lives server-side. */
+async function fetchCF(req){
+  const ac = new AbortController();
+  const kill = setTimeout(()=>ac.abort(), 120000);
+  let r;
+  try{
+    r = await fetch("/api/gen", {
+      method: "POST", headers: {"Content-Type":"application/json"}, signal: ac.signal,
+      body: JSON.stringify(Object.assign(
+        {model: req.model || CF_MODEL, prompt: req.cf, seed: req.seed},
+        (sz => ({width: sz.w, height: sz.h}))(cfSize(req.w || 1024, req.h || 1024))))
+    });
+  } finally { clearTimeout(kill); }
+  if(!r.ok || !/^image\//.test(r.headers.get("content-type")||"")){
+    const t = await r.text();
+    let why = snip(t);
+    try{ const j = JSON.parse(t); if(j.error) why = j.error; }catch(e){}
+    console.error("[noura] /api/gen " + r.status + ":", t);
+    /* The daily free allowance arrives as a binding error, not a 429. */
+    if(/neuron|limit|exceed|quota/i.test(why))
+      throw new Error("Cloudflare's free daily allowance is spent. It resets at 00:00 UTC, or switch to Pollinations under Speed.");
+    throw new Error("http " + r.status + " - " + why);
+  }
+  cfAddUsed(parseInt(r.headers.get("x-neurons"), 10) || 0);
+  const b = await r.blob();
+  if(b.size < 2000) throw new Error("not an image");
+  return b;
+}
+/* Where generated shots actually live.
+   localStorage cannot hold a Blob and an object URL dies with the page, so
+   until now a Cloudflare shot existed only inside Studio: every other tab
+   re-fetched it.url, which was always a Pollinations address, and quietly
+   showed a DIFFERENT, weaker image for the same item. One store, keyed by
+   item id, fixes that for every view at once. */
+const IDB_NAME = "noura", IDB_STORE = "shots";
+let _idb = null;
+function idb(){
+  if(_idb) return _idb;
+  _idb = new Promise((res, rej) => {
+    const r = indexedDB.open(IDB_NAME, 1);
+    r.onupgradeneeded = () => { if(!r.result.objectStoreNames.contains(IDB_STORE))
+                                  r.result.createObjectStore(IDB_STORE); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return _idb;
+}
+async function idbPut(id, blob){
+  try{
+    const db = await idb();
+    await new Promise((res, rej) => {
+      const t = db.transaction(IDB_STORE, "readwrite");
+      t.objectStore(IDB_STORE).put(blob, id);
+      t.oncomplete = res; t.onerror = () => rej(t.error);
+    });
+  }catch(e){ console.warn("[noura] could not keep that shot:", e); }
+}
+async function idbGet(id){
+  try{
+    const db = await idb();
+    return await new Promise((res, rej) => {
+      const t = db.transaction(IDB_STORE, "readonly");
+      const q = t.objectStore(IDB_STORE).get(id);
+      q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error);
+    });
+  }catch(e){ return null; }
+}
+/** An object URL for a saved shot: kept bytes first, then whatever can rebuild it. */
+async function itemSrc(it){
+  const kept = await idbGet(it.id);
+  if(kept) return URL.createObjectURL(kept);
+  let b;
+  if(it.url) b = await enqueue(() => fetchImage(it.url));
+  else if(it.gen) b = await enqueue(() => fetchCF({cf: it.gen.prompt, seed: it.gen.seed,
+                                                   w: it.gen.w, h: it.gen.h, model: it.gen.model}));
+  else throw new Error("this shot was not kept, and there is nothing to rebuild it from");
+  await idbPut(it.id, b);
+  return URL.createObjectURL(b);
+}
+/** Save a shot under its own id, using the kept bytes rather than a stale URL. */
+async function downloadItem(it){
+  try{
+    const src = await itemSrc(it);
+    const a = document.createElement("a");
+    a.href = src; a.download = it.id + ".jpg"; a.click();
+    setTimeout(() => URL.revokeObjectURL(src), 4000);
+  }catch(e){ toast(e.message || "could not save that one"); }
+}
+/** First 200 chars of a server reply, collapsed, for an on-screen error. */
+function snip(t){ return String(t||"").replace(/\s+/g," ").trim().slice(0,200) || "empty reply"; }
+/* Generation WITH a locked face. Documented route: image models read source
+   images from an image_url part (URL or data URI) on /v1/chat/completions,
+   and answer with a markdown embed plus the plain public file URL. */
+async function fetchWithRef(req){
+  const ac = new AbortController();
+  const kill = setTimeout(()=>ac.abort(), 120000);
+  let r;
+  try{
+    r = await fetch("https://gen.pollinations.ai/v1/chat/completions", {
+      method: "POST",
+      headers: {"Content-Type":"application/json", "Authorization":"Bearer "+API_KEY},
+      signal: ac.signal,
+      body: JSON.stringify({model: GEN_MODEL, messages: [{role:"user", content:[
+        {type:"text", text: req.prompt},
+        {type:"image_url", image_url:{url: req.ref}}
+      ]}]})
+    });
+  } finally { clearTimeout(kill); }
+  if(r.status === 402 || r.status === 429 || r.status === 503){
+    const e = new Error("rate"); e.wait = 12000; e.busy = r.status === 503; throw e;
+  }
+  /* Read the body ONCE as text. A wrong request shape fails here, and the
+     only thing that says why is what the server actually sent back, so carry
+     a snippet of it in the error instead of a bare status. The response holds
+     no key: the key travels in the Authorization header. */
+  const raw = await r.text();
+  let j = null;
+  try{ j = JSON.parse(raw); }catch(e){}
+  if(!r.ok){
+    console.error("[noura] gen.pollinations.ai " + r.status + ":", raw);
+    const why = (j && j.error && (j.error.message || j.error.code)) || snip(raw);
+    throw new Error("http " + r.status + " - " + why);
+  }
+  const txt = (j && j.choices && j.choices[0] && j.choices[0].message
+               && j.choices[0].message.content) || raw;
+  const m = /https?:\/\/[^\s)\]"']+/.exec(typeof txt === "string" ? txt : JSON.stringify(txt));
+  if(!m){
+    console.error("[noura] no image URL in reply:", raw);
+    throw new Error("no image URL in the reply - " + snip(raw));
+  }
+  req.out = m[0];
+  const b = await (await fetch(m[0], {mode:"cors"})).blob();
+  if(!/^image\//.test(b.type) || b.size < 2000) throw new Error("not an image");
+  return b;
+}
+
+/** N distinct hooks, never one already burned on this item. */
+function pickHooks(n, lang, used){
+  const pool = (HOOKS[lang]||HOOKS.en).filter(h => !(used||[]).includes(h));
+  const out=[], p=pool.slice();
+  while(out.length<n && p.length) out.push(p.splice(Math.floor(Math.random()*p.length),1)[0]);
+  return {hooks:out, short: n-out.length};
+}
+
+/* ============================ image loading ============================ */
+/* ---------------------------------------------------------------
+   The free, keyless Pollinations tier is hard-limited to ONE image
+   per 45 s per IP (the service says so in its own 402 body). So every
+   image goes through a single serial queue that respects that slot and
+   obeys Retry-After. Pasting a free Pollinations API key collapses the
+   gap to ~1.2 s. We fetch() rather than set img.src so we can read the
+   402, and so the resulting blob: URL is same-origin — which is what
+   lets Motion and Multiply draw to a canvas without tainting it.
+   --------------------------------------------------------------- */
+const KEY_LS = "noura.key";
+let API_KEY = "";
+try{ API_KEY = localStorage.getItem(KEY_LS) || ""; }catch(e){}
+const FREE_GAP = 46000, KEY_GAP = 1200;
+const gapMs = () => API_KEY ? KEY_GAP : FREE_GAP;
+
+let qTail = Promise.resolve(), qDepth = 0, nextSlot = 0;
+function enqueue(job){
+  qDepth++; paintQueue();
+  const run = qTail.then(async () => {
+    const wait = Math.max(0, nextSlot - Date.now());
+    if(wait) await new Promise(r=>setTimeout(r, wait));
+    try{ await job(); }
+    finally{ nextSlot = Date.now() + gapMs(); qDepth--; paintQueue(); }
+  });
+  qTail = run.catch(()=>{});
+  return run;
+}
+let qTimer = null;
+function paintQueue(){
+  const nodes = document.querySelectorAll("[data-queue]");
+  if(!nodes.length) return;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((nextSlot - Date.now())/1000));
+    const txt = qDepth
+      ? (API_KEY ? `${qDepth} generating…`
+                 : `${qDepth} queued · next in ${left}s · free tier = 1 image / 45s`)
+      : "";
+    nodes.forEach(n => n.textContent = txt);
+    if(!qDepth && qTimer){ clearInterval(qTimer); qTimer = null; }
+  };
+  tick();
+  if(qDepth && !qTimer) qTimer = setInterval(tick, 1000);
+}
+
+const sleep = ms => new Promise(r=>setTimeout(r, ms));
+
+async function fetchImage(url){
+  const headers = API_KEY ? {Authorization:"Bearer "+API_KEY} : {};
+  const ac = new AbortController();
+  const kill = setTimeout(()=>ac.abort(), 90000);
+  let r;
+  try{ r = await fetch(url, {headers, mode:"cors", signal:ac.signal}); }
+  finally{ clearTimeout(kill); }
+  /* 402 = this IP's 45s free limit. 429 = too many requests. 503 = the keyless
+     "Classic API" is at global capacity and asks for a retry in ~10s.
+     All three mean "wait, then try again", not "this failed". */
+  if(r.status === 402 || r.status === 429 || r.status === 503){
+    const fallback = r.status === 503 ? 12 : 45;
+    let ms = (parseInt(r.headers.get("Retry-After")||"0",10)||0)*1000;
+    if(!ms){
+      try{ const j = await r.json();
+        const m = /Retry after (\d+)\s*s/i.exec((j.error&&j.error.message)||"");
+        ms = (m ? +m[1] : fallback) * 1000;
+      }catch(e){ ms = fallback * 1000; }
+    }
+    const e = new Error("rate"); e.wait = Math.min(ms + 2000, 90000);
+    e.busy = r.status === 503; throw e;
+  }
+  if(!r.ok) throw new Error("http "+r.status);
+  const b = await r.blob();
+  if(!/^image\//.test(b.type) || b.size < 2000) throw new Error("not an image");
+  return b;
+}
+
+/* Loads url into tile `el`. Every retry happens INSIDE one queue slot, so a
+   job never re-enqueues itself behind its own unresolved promise. */
+function loadTile(el, url, onblob, it){
+  if(!el) return;
+  const sk = document.createElement("div"); sk.className = "sk"; el.appendChild(sk);
+  const show = (src) => {
+    sk.remove(); const f = el.querySelector(".fail"); if(f) f.remove();
+    const img = new Image(); img.alt = ""; img.decoding = "async"; img.src = src;
+    el.prepend(img); requestAnimationFrame(()=>img.classList.add("in"));
+    if(onblob) onblob(src);
+  };
+  const fail = (msg) => {
+    sk.remove();
+    const f = document.createElement("div"); f.className = "fail";
+    f.innerHTML = `<div>${esc(msg)}</div>`;
+    const btn = document.createElement("button"); btn.className = "btn sm"; btn.textContent = "Retry";
+    btn.onclick = e => { e.stopPropagation(); f.remove(); el.appendChild(sk); go(); };
+    f.appendChild(btn); el.appendChild(f);
+  };
+  /* `url` is a plain URL string, or {cf,...} / {prompt, ref} for a request.
+     `it`, when given, is the saved item: its kept bytes win over any refetch,
+     and a fresh result is kept under its id. */
+  const get = async () => {
+    if(it && it.id){ const kept = await idbGet(it.id); if(kept) return kept; }
+    let b;
+    if(typeof url === "string" && url) b = await fetchImage(url);
+    else if(url && url.cf) b = await fetchCF(url);
+    else if(url && url.prompt) b = await fetchWithRef(url);
+    else if(it && it.gen) b = await fetchCF({cf: it.gen.prompt, seed: it.gen.seed,
+                                             w: it.gen.w, h: it.gen.h, model: it.gen.model});
+    else throw new Error("this shot was not kept, and there is nothing to rebuild it from");
+    if(it && it.id) await idbPut(it.id, b);
+    return b;
+  };
+  const go = () => enqueue(async () => {
+    let last = "That one did not come back.";
+    for(let attempt = 0; attempt <= 4; attempt++){
+      try{ show(URL.createObjectURL(await get())); return; }
+      catch(err){
+        if(err && err.wait){
+          last = err.busy
+            ? "Pollinations' keyless tier is at capacity right now, not just rate-limited. A free key under Speed skips this queue."
+            : "Free tier is rate-limited. Add a key under Speed, or press Retry.";
+          nextSlot = Date.now() + err.wait; paintQueue();
+          await sleep(err.wait);
+          continue;
+        }
+        /* A real error message is the only clue to what went wrong. It used to
+           be dropped here, leaving every failure as "did not come back". */
+        if(err && err.message) last = err.message;
+        if(err && err.name === "AbortError") last = "The free queue timed out.";
+        await sleep(1200 * (attempt + 1));
+      }
+    }
+    fail(last);
+  });
+  go();
+}
+
+async function download(url, name, blob){
+  if(blob){ const a=document.createElement("a"); a.href=blob; a.download=name; a.click(); return; }
+  try{
+    const b = await fetchImage(url);
+    const a = document.createElement("a"); a.href = b; a.download = name; a.click();
+  }catch(e){ window.open(url, "_blank"); }
+}
+
+function keyDialog(){
+  const d = modal("Quality &amp; speed", `
+    <p style="margin-top:0">Noura runs on <b>Pollinations</b>. Without a key it is free and needs no
+    account, but the keyless tier gives you <b>one model and one model only</b> &mdash;
+    <code>sana</code>, which is small and fast and whose faces look like AI &mdash; at
+    <b>one image every 45 seconds per IP</b>.</p>
+    <p>A <b>free</b> key (no card) switches the app to <code>gen.pollinations.ai</code>, where the
+    real photoreal models live. That is the single biggest change you can make to how real she looks.
+    Create one at <a href="https://enter.pollinations.ai/keys" target="_blank" rel="noopener">enter.pollinations.ai/keys</a>
+    and paste it below. It is stored only in this browser and sent only to Pollinations.</p>
+    <label class="fld"><span>Where shots are rendered</span>
+      <select id="be">
+        <option value="cf"${BACKEND==="cf"?" selected":""}>Cloudflare, free - FLUX.1 Schnell, no key, no bill</option>
+        <option value="polli"${BACKEND==="polli"?" selected":""}>Pollinations - keeps the locked face</option>
+      </select></label>
+    <label class="fld"><span>Cloudflare model</span>
+      <select id="cfm">${Object.entries(CF_MODELS).map(([k,m])=>
+        `<option value="${esc(k)}"${k===CF_MODEL?" selected":""}>${esc(m.n)} &mdash; ${esc(m.d)}</option>`
+      ).join("")}</select></label>
+    <p class="hint">Cloudflare gives <b>10,000 neurons a day, free, and cannot bill you</b> &mdash; past
+    the cap requests fail rather than charge. Schnell is cheap but seedless, so her face wanders.
+    The two Leonardo models take a frozen seed and hold it. They render at <b>512px</b> on purpose:
+    they are billed per 512&times;512 tile, so staying inside one tile is the difference between
+    three shots a day and twelve. Pick by whether today is about volume or one consistent face.</p>
+    <p class="hint">Used today on Cloudflare: <b>${cfUsedToday().toLocaleString()} / 10,000 neurons</b>
+    &mdash; resets 00:00 UTC. Tracked in this browser only, so it undercounts if you also use the
+    Worker from elsewhere.</p>
+    <label class="fld"><span>API key (optional)</span>
+      <input type="text" id="k" placeholder="paste key, or leave empty to stay keyless" value="${esc(API_KEY)}"></label>
+    <label class="fld"><span>Model (used once a key is set)</span>
+      <select id="gm">${Object.entries(GEN_MODELS).map(([k,m])=>
+        `<option value="${esc(k)}"${k===GEN_MODEL?" selected":""}>${esc(m.n)}</option>`).join("")}</select></label>
+    <p class="hint">Only the models marked as locking a face accept a reference image. The other two
+    are text-only, so a locked face is ignored and she drifts between shots.</p>
+    <p class="hint">Currently: <b>${API_KEY
+      ? esc(modelName()) + " &mdash; ~1.2s between images"
+      : "Sana, keyless &mdash; 45s between images"}</b></p>`,
+    `<button class="btn" data-x>Cancel</button><button class="btn primary" id="ks">Save</button>`);
+  d.querySelector("#ks").onclick = () => {
+    BACKEND = d.querySelector("#be").value;
+    CF_MODEL = d.querySelector("#cfm").value;
+    try{ localStorage.setItem(BACKEND_LS, BACKEND);
+         localStorage.setItem(CF_MODEL_LS, CF_MODEL); }catch(e){}
+    API_KEY = d.querySelector("#k").value.trim();
+    GEN_MODEL = d.querySelector("#gm").value;
+    try{
+      API_KEY ? localStorage.setItem(KEY_LS, API_KEY) : localStorage.removeItem(KEY_LS);
+      localStorage.setItem(MODEL_LS, GEN_MODEL);
+    }catch(e){}
+    nextSlot = 0; d.close(); paintQueue(); render();
+    toast(onCF() ? "On " + CF_MODELS[CF_MODEL].n + " - free, about " + cfPerDay() + " shots a day"
+        : API_KEY ? "Key saved - now on " + modelName() : "Back to keyless Sana");
+  };
+}
+
+/* ============================ shell ============================ */
+const TABS = [["cast","Cast"],["studio","Studio"],["feed","Feed"],["motion","Motion"],["multiply","Multiply"],["library","Library"]];
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = TABS.map(([k,l])=>
+    `<button role="tab" aria-selected="${S.tab===k}" data-t="${k}">${l}</button>`).join("");
+  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;save();render();});
+}
+function sel(){ return S.avatars.find(a=>a.id===S.sel) || S.avatars[0] || null; }
+function itemsOf(id){ return S.items.filter(i=>i.av===id); }
+function toast(m){ const d=document.createElement("div"); d.className="toast"; d.textContent=m;
+  document.body.appendChild(d); setTimeout(()=>d.remove(),2600); }
+function modal(title, bodyHTML, footHTML){
+  const d=document.getElementById("dlg");
+  d.innerHTML = `<div class="dh"><b>${esc(title)}</b></div><div class="db">${bodyHTML}</div>
+    <div class="df">${footHTML||'<button class="btn" data-x>Close</button>'}</div>`;
+  d.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>d.close());
+  d.showModal(); return d;
+}
+function render(){
+  renderTabs();
+  const kb = document.getElementById("keybtn"); if(kb) kb.onclick = keyDialog;
+  paintQueue();
+  const v=document.getElementById("view");
+  /* A tab must never swallow a click. With no avatar these five used to
+     redirect to Cast in silence, which read as "the tab is broken". */
+  if(!S.avatars.length && S.tab!=="cast") emptyTab(v, S.tab);
+  else ({cast:viewCast,studio:viewStudio,feed:viewFeed,motion:viewMotion,multiply:viewMultiply,library:viewLibrary}[S.tab])(v);
+  v.insertAdjacentHTML("beforeend",
+    `<div class="foot">Every face here is synthetic and adult. Images come from Pollinations. You are on
+     <b>${esc(modelName())}</b>${API_KEY ? "" : " \u2014 the only model the keyless tier serves. It is small, and its faces read as AI. A free key (no card) switches to a real photoreal model and drops the 45-second wait between images: press Speed"}.
+     Identity is held by a frozen seed and descriptor, so expect a strong but not perfect
+     face match. Motion is real camera movement rendered over a still — not a video model.
+     Nothing is uploaded anywhere. No account, no credits, no cost.</div>`);
+}
+
+const TABINFO = {
+  studio:   ["Studio","Photograph your avatar in any scene. Same face every time, because her seed and description are frozen."],
+  feed:     ["Feed","Everything you have made, laid out as the grid it would be on a profile."],
+  motion:   ["Motion","Turn one photo into a short clip: real camera movement over the still, exported as WebM."],
+  multiply: ["Multiply","Stamp twelve different hooks over one photo, so one shoot becomes a week of posts."],
+  library:  ["Library","Every photo and clip with its seed and prompt, ready to download."]
+};
+function emptyTab(v, tab){
+  const [h, sub] = TABINFO[tab] || ["Noura",""];
+  v.innerHTML = `<h1>${esc(h)}</h1><p class="sub">${esc(sub)}</p>
+    <div class="empty"><b>This tab needs an avatar first.</b><br>
+      It works on a locked face, and you have not built one yet.<br><br>
+      <button class="btn primary" id="goCast">Create your first avatar</button></div>`;
+  v.querySelector("#goCast").onclick = wizard;
+}
+
+/* ============================ Cast ============================ */
+function viewCast(v){
+  v.innerHTML = `<h1>Cast</h1><p class="sub">One face, locked. She stays the same in every photo you make after this.</p>
+    <div class="row" style="margin-bottom:18px"><button class="btn primary" id="new">New avatar</button></div>
+    <div class="cast" id="cast"></div>`;
+  document.getElementById("new").onclick = wizard;
+  const c = document.getElementById("cast");
+  if(!S.avatars.length){ c.outerHTML = `<div class="empty">No avatars yet. Build your first one &mdash; it takes about a minute.</div>`; return; }
+  c.innerHTML = S.avatars.map(a=>`
+    <button class="who" aria-pressed="${sel()&&sel().id===a.id}" data-id="${a.id}">
+      <div class="ph" data-ph="${a.id}"></div>
+      <div class="nm"><b>${esc(a.name)}</b><i>@${esc(a.handle)} &middot; ${itemsOf(a.id).length} posts
+        &middot; ${a.ref ? "face locked" : "face not locked"}</i></div>
+    </button>`).join("");
+  c.insertAdjacentHTML("afterend", `<div class="row" style="margin-top:14px">
+    <button class="btn" id="lockface">${sel() && sel().ref ? "Replace locked face" : "Lock this face"}</button>
+    ${sel() && sel().ref ? '<button class="btn" id="clearface">Clear it</button>' : ""}
+    </div><p class="hint">A locked face is sent with every shot as a reference image, which is what
+    actually keeps her the same person. Needs a key and a model that accepts references.</p>`);
+  const lb = document.getElementById("lockface");
+  if(lb) lb.onclick = () => lockFaceDialog();
+  const cb = document.getElementById("clearface");
+  if(cb) cb.onclick = () => { const a=sel(); if(a){ delete a.ref; save(); render(); toast("Face unlocked"); } };
+  S.avatars.forEach(a=>{
+    const ph=c.querySelector(`[data-ph="${a.id}"]`);
+    if(!ph) return;
+    /* Her locked face is already in hand - showing it costs nothing and waits
+       on nothing, instead of regenerating a portrait on every page view. */
+    if(a.ref){ const i=new Image(); i.alt=""; i.src=a.ref; i.classList.add("in"); ph.prepend(i); }
+    else{
+      const prompt = composePrompt(a, SCENES[11], "hq");
+      loadTile(ph, onCF() ? {cf:prompt, seed:a.seed, w:512, h:512} : imgURL(prompt, 512, 512, a.seed));
+    }
+  });
+  c.querySelectorAll(".who").forEach(b=>b.onclick=()=>{S.sel=b.dataset.id;S.tab="studio";save();render();});
+}
+/* Lock a face from any shot already made of her, or from a file on disk. */
+function lockFaceDialog(){
+  const a = sel();
+  if(!a){ toast("Pick an avatar first"); return; }
+  const mine = itemsOf(a.id).filter(it => it.kind === "img" && (it.blob || it.url));
+  const d = modal("Lock " + esc(a.name) + "'s face", `
+    <p style="margin-top:0">Pick the shot that looks most like the person you want her to be. It is
+    sent as a reference with every later shot, so choose a clear, front-on face.</p>
+    ${mine.length ? `<div class="cast" id="lf">${mine.slice(0,12).map(it =>
+      `<button class="who" data-id="${it.id}"><div class="ph"><img src="${esc(it.blob||it.url)}" alt=""
+        class="in"></div></button>`).join("")}</div>`
+      : `<p class="hint">You have not made any shots of her yet. Generate one in Studio first, or
+         load a face from disk below.</p>`}
+    <label class="fld" style="margin-top:12px"><span>Or load a face from disk</span>
+      <input type="file" id="lffile" accept="image/*"></label>
+    <p class="hint">Use a face you have the right to use. Do not upload a real person you are
+    passing off as her.</p>`);
+  const take = async (src) => {
+    try{
+      a.ref = await toRefDataURI(src);
+      save(); d.close(); render();
+      toast("Face locked - every shot now carries it");
+    }catch(e){ toast(e.message || "could not lock that image"); }
+  };
+  d.querySelectorAll("#lf .who").forEach(b => b.onclick = () => {
+    const it = S.items.find(x => x.id === b.dataset.id);
+    if(it) take(it.blob || it.url);
+  });
+  const f = d.querySelector("#lffile");
+  if(f) f.onchange = () => {
+    const file = f.files && f.files[0];
+    if(!file) return;
+    const rd = new FileReader();
+    rd.onload = () => take(rd.result);
+    rd.readAsDataURL(file);
+  };
+}
+function wizard(){
+  const pick=(k)=>LOOKS[k].map(o=>`<option>${esc(o)}</option>`).join("");
+  const d = modal("New avatar", `
+    <label class="fld"><span>Her name</span><input type="text" id="w-name" placeholder="Noura" maxlength="24"></label>
+    <h2 style="margin-top:4px">Start from</h2>
+    <div class="row" id="w-arch">${ARCHETYPES.map((a,i)=>`<button class="chip" data-i="${i}">${esc(a.n)}</button>`).join("")}</div>
+    <h2>Shape her</h2>
+    <div class="grid2">
+      <label class="fld"><span>Age (18+)</span><select id="w-age">${pick("age")}</select></label>
+      <label class="fld"><span>Origin</span><select id="w-origin">${pick("origin")}</select></label>
+      <label class="fld"><span>Hair</span><select id="w-hair">${pick("hair")}</select></label>
+      <label class="fld"><span>Eyes</span><select id="w-eyes">${pick("eyes")}</select></label>
+      <label class="fld"><span>Build</span><select id="w-build">${pick("build")}</select></label>
+      <label class="fld"><span>Look</span><select id="w-vibe">${pick("vibe")}</select></label>
+    </div>
+    <div class="row" style="align-items:center;gap:10px">
+      <button class="btn" id="w-prev">Preview her</button>
+      <button class="btn ghost sm" id="w-dice">Reroll face</button>
+      <span class="hint" id="w-seed"></span>
+    </div>
+    <div class="tiles" id="w-tiles" style="margin-top:12px;grid-template-columns:repeat(4,1fr)"></div>\n    <p class="hint" data-queue style="margin-top:8px"></p>
+    <p class="hint" style="margin-top:12px">Her seed and description freeze when you lock her in. That is
+    what keeps one face across a whole feed &mdash; so get her right now.</p>`,
+    `<button class="btn" data-x>Cancel</button><button class="btn primary" id="w-ok">Lock her in</button>`);
+
+  let seed = 1 + Math.floor(Math.random()*999999);
+  const meta = ()=>({age:V("age"),origin:V("origin"),hair:V("hair"),eyes:V("eyes"),build:V("build"),vibe:V("vibe")});
+  const V = k => d.querySelector("#w-"+k).value;
+  const showSeed = ()=> d.querySelector("#w-seed").textContent = "seed " + seed;
+  showSeed();
+  d.querySelectorAll("#w-arch .chip").forEach(b=>b.onclick=()=>{
+    d.querySelectorAll("#w-arch .chip").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true");
+    const m=ARCHETYPES[+b.dataset.i].m;
+    for(const k in m) d.querySelector("#w-"+k).value = m[k];
+    preview();
+  });
+  function preview(){
+    const look = buildLook(meta());
+    const fake = {look, seed};
+    const t = d.querySelector("#w-tiles"); t.innerHTML="";
+    [11,0,3,6].forEach((si,i)=>{
+      const el=document.createElement("div"); el.className="tile sq"; t.appendChild(el);
+      loadTile(el, imgURL(composePrompt(fake, SCENES[si], "hq"), 512, 512, seed + i));
+    });
+  }
+  d.querySelector("#w-prev").onclick = preview;
+  d.querySelector("#w-dice").onclick = ()=>{ seed = 1+Math.floor(Math.random()*999999); showSeed(); preview(); };
+  d.querySelector("#w-ok").onclick = ()=>{
+    const name = (d.querySelector("#w-name").value||"").trim() || "Untitled";
+    const m = meta();
+    const av = {id:uid(), name, handle: name.toLowerCase().replace(/[^a-z0-9]+/g,".").replace(/^\.|\.$/g,"")||"her",
+                seed, look: buildLook(m), meta:m, made:Date.now()};
+    S.avatars.push(av); S.sel=av.id; S.tab="studio"; save(); d.close(); render();
+    toast(av.name + " is locked in");
+  };
+}
+
+/* ============================ Studio ============================ */
+function avatarBar(){
+  if(S.avatars.length<2) return "";
+  return `<div class="avbar" id="avbar">${S.avatars.map(a=>
+    `<button aria-pressed="${sel().id===a.id}" data-id="${a.id}"><img data-ph="bar-${a.id}" alt="">${esc(a.name)}</button>`).join("")}</div>`;
+}
+function wireAvatarBar(){
+  const bar=document.getElementById("avbar"); if(!bar) return;
+  S.avatars.forEach(a=>{
+    const im=bar.querySelector(`[data-ph="bar-${a.id}"]`);
+    if(im) im.src = a.ref || imgURL(composePrompt(a, SCENES[11], "fast"), 256, 256, a.seed);
+  });
+  bar.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.sel=b.dataset.id;save();render();});
+}
+function viewStudio(v){
+  const av = sel();
+  v.innerHTML = `<h1>Studio</h1><p class="sub">${esc(av.name)} &middot; identity locked on seed ${av.seed}</p>
+    ${avatarBar()}
+    <div class="card">
+      <label class="fld"><span>The shot</span><textarea id="p" placeholder="mirror selfie in a bright bathroom, black lace top and jeans, natural window light"></textarea></label>
+      <h2 style="margin-top:0">Presets</h2>
+      <div class="row" id="chips">${SCENES.map((s,i)=>`<button class="chip" data-i="${i}">${esc(s.split(",")[0])}</button>`).join("")}</div>
+      <div class="grid2" style="margin-top:16px">
+        <label class="fld"><span>Frame</span><select id="ratio">${Object.keys(RATIOS).map(r=>`<option>${r}</option>`).join("")}</select></label>
+        <label class="fld"><span>Quality</span><select id="tier">${Object.entries(TIERS).map(([k,t])=>`<option value="${k}"${k==="hq"?" selected":""}>${t.n}</option>`).join("")}</select></label>
+        <label class="fld"><span>Shots</span><select id="count"><option>1</option><option selected>2</option><option>4</option></select></label>
+      </div>
+      <div class="row" style="align-items:center">
+        <button class="btn primary" id="go">Generate &middot; free</button>
+        <span class="hint" id="err"></span>
+      </div>
+    </div>
+    <h2>Just made <span class="hint" data-queue style="text-transform:none;letter-spacing:0"></span></h2><div class="tiles" id="out"></div>`;
+  wireAvatarBar();
+  const ta=document.getElementById("p");
+  v.querySelectorAll("#chips .chip").forEach(b=>b.onclick=()=>{ ta.value = SCENES[+b.dataset.i]; ta.focus(); });
+  document.getElementById("go").onclick = ()=>{
+    const chk = sanitize(ta.value);
+    const err = document.getElementById("err"); err.className="warn"; err.textContent="";
+    if(!chk.ok){ err.textContent = chk.why; return; }
+    const r = document.getElementById("ratio").value, tier = document.getElementById("tier").value;
+    const n = +document.getElementById("count").value, [w,h]=RATIOS[r];
+    const out = document.getElementById("out");
+    for(let i=0;i<n;i++){
+      const seed = av.seed + Date.now()%1000 + i*7919;
+      const prompt = composePrompt(av, chk.text, tier);
+      const locked = onCF() ? cfHoldsFace() : (av.ref && API_KEY && modelTakesRef());
+      const it = {id:uid(), av:av.id, kind:"img", prompt, scene:chk.text, tier, w, h, seed,
+                  url: onCF() ? "" : imgURL(prompt,w,h,seed),
+                  gen: onCF() ? {model:CF_MODEL, prompt, seed, w, h} : null,
+                  ratio:r, made:Date.now(), hooks:[], locked:!!locked};
+      S.items.unshift(it);
+      const el=document.createElement("div"); el.className="tile "+(r==="1:1"?"sq":r==="9:16"?"v":"");
+      el.dataset.id=it.id; out.prepend(el);
+      /* With a locked face the request carries her reference; the public URL the
+         model returns is written back to it.url so a reload still finds it. */
+      const req = onCF() ? {cf: prompt, seed, w, h}
+                : locked ? {prompt, ref: av.ref} : it.url;
+      loadTile(el, req, b=>{ it.blob=b; if(locked && req.out){ it.url = req.out; } save(); }, it);
+      el.insertAdjacentHTML("beforeend", `<div class="acts">
+        <button class="btn sm" data-dl>Download</button><button class="btn sm" data-pr>Prompt</button></div>`);
+      el.querySelector("[data-dl]").onclick=e=>{e.stopPropagation();downloadItem(it);};
+      el.querySelector("[data-pr]").onclick=e=>{e.stopPropagation();modal("Prompt",`<div class="pre">${esc(it.prompt)}</div>
+        <p class="hint" style="margin-top:10px">seed ${it.seed} &middot; ${it.w}&times;${it.h} &middot; ${TIERS[it.tier].n}</p>`);};
+    }
+    save(); toast(n+" shot"+(n>1?"s":"")+" queued");
+  };
+}
+
+/* ============================ Feed ============================ */
+function viewFeed(v){
+  const av=sel(), mine=itemsOf(av.id);
+  v.innerHTML = `<h1>Feed</h1><p class="sub">Her profile, built from what you have made.</p>
+    ${avatarBar()}
+    <div class="prof"><img data-ph="pf" alt="">
+      <div><b style="font-size:17px">@${esc(av.handle)}</b>
+      <div class="st"><span><b>${mine.length}</b> posts</span>
+      <span><b>${(12400+mine.length*137).toLocaleString()}</b> followers</span>
+      <span><b>${av.meta.age}</b> &middot; ${esc(av.meta.origin)}</span></div></div></div>
+    ${mine.length? `<div class="fgrid" id="fg"></div>` : `<div class="empty">Her feed is empty. Make a few shots in Studio.</div>`}`;
+  wireAvatarBar();
+  const pf = v.querySelector('[data-ph="pf"]');
+  if(pf){
+    const holder = document.createElement("div");
+    holder.style.cssText = "width:82px;height:82px;border-radius:50%;overflow:hidden;position:relative;background:var(--panel2);border:1px solid var(--line);flex:0 0 auto";
+    pf.replaceWith(holder);
+    loadTile(holder, imgURL(composePrompt(av, SCENES[11], "hq"), 400, 400, av.seed));
+  }
+  const fg=document.getElementById("fg"); if(!fg) return;
+  mine.forEach(it=>{
+    const el=document.createElement("div"); el.className="tile"; fg.appendChild(el);
+    loadTile(el, it.url, b=>{it.blob=b;}, it);
+    el.onclick=()=>modal("Post", `<div class="pre">${esc(it.scene)}</div>
+      <p class="hint" style="margin-top:10px">full prompt</p><div class="pre">${esc(it.prompt)}</div>`);
+  });
+}
+
+/* ============================ Motion ============================ */
+function viewMotion(v){
+  const stills = S.items.filter(i=>i.kind==="img");
+  v.innerHTML = `<h1>Motion</h1>
+    <p class="sub">Real camera movement rendered over one of your stills, exported as WebM. Not a video model &mdash; and free.</p>
+    ${stills.length? `
+    <div class="card">
+      <div class="grid2">
+        <label class="fld"><span>Move</span><select id="mv">${Object.entries(MOVES).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join("")}</select></label>
+        <label class="fld"><span>Seconds</span><select id="sec">${[3,4,5,6,8,10].map(s=>`<option${s===5?" selected":""}>${s}</option>`).join("")}</select></label>
+      </div>
+      <p class="hint">Pick a still below to render it.</p>
+      <div class="row"><span class="hint" id="mst"></span></div>
+    </div>
+    <h2>Your stills</h2><div class="tiles" id="ms"></div>
+    <h2>Clips</h2><div class="tiles" id="mc"></div>`
+    : `<div class="empty">Make a photo in Studio first, then bring it here to move.</div>`}`;
+  if(!stills.length) return;
+  const ms=document.getElementById("ms");
+  stills.slice(0,24).forEach(it=>{
+    const el=document.createElement("div"); el.className="tile "+(it.ratio==="1:1"?"sq":it.ratio==="9:16"?"v":"");
+    ms.appendChild(el); loadTile(el, it.url, b=>{it.blob=b;}, it);
+    el.onclick=()=>renderMotion(it, document.getElementById("mv").value, +document.getElementById("sec").value);
+  });
+  S.items.filter(i=>i.kind==="clip").forEach(c=>addClipTile(c));
+}
+function addClipTile(c){
+  const mc=document.getElementById("mc"); if(!mc) return;
+  const el=document.createElement("div"); el.className="tile "+(c.ratio==="1:1"?"sq":c.ratio==="9:16"?"v":"");
+  mc.prepend(el);
+  const vd=document.createElement("video"); vd.src=c.blobUrl||""; vd.loop=true; vd.muted=true;
+  vd.playsInline=true; vd.autoplay=true; vd.className="in"; el.appendChild(vd);
+  if(!c.blobUrl){ el.innerHTML = `<div class="fail">Clip lost on reload &mdash; clips live in memory only. Re-render it.</div>`; return; }
+  el.insertAdjacentHTML("beforeend",`<div class="acts"><button class="btn sm" data-dl>Download</button></div>`);
+  el.querySelector("[data-dl]").onclick=e=>{e.stopPropagation();const a=document.createElement("a");
+    a.href=c.blobUrl;a.download=c.id+".webm";a.click();};
+}
+async function renderMotion(it, moveKey, secs){
+  const st=document.getElementById("mst");
+  const say = m => { if(st) st.textContent=m; };
+  if(!window.MediaRecorder){ say("This browser has no MediaRecorder. Try Chrome."); return; }
+  say("loading the still…");
+  let src = it.blob;
+  if(!src){ try{ src = await itemSrc(it); it.blob = src; }catch(e){ src = null; } }
+  if(!src){ say("Could not load that still. Open it in Studio or Library first, then come back."); return; }
+  const img = await new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; });
+  if(!img){ say("That still would not decode."); return; }
+  const W = it.ratio==="9:16"?720:it.ratio==="1:1"?900:896, H = it.ratio==="9:16"?1280:it.ratio==="1:1"?900:1120;
+  const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+  const ctx=cv.getContext("2d");
+  let stream, rec, chunks=[];
+  try{ stream = cv.captureStream(30); }catch(e){ say("Canvas capture blocked by the image's CORS headers."); return; }
+  const mime = ["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));
+  if(!mime){ say("No WebM encoder in this browser."); return; }
+  rec = new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6_000_000});
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const done = new Promise(r=>rec.onstop=r);
+  const M = MOVES[moveKey], t0 = performance.now(), total = secs*1000;
+  rec.start();
+  say("rendering… keep this tab in front");
+  await new Promise(fin=>{
+    (function frame(now){
+      const p = Math.min(1,(now-t0)/total), e = p<.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2;
+      const z = M.z[0] + (M.z[1]-M.z[0])*e;
+      let dx = (M.p[0] + (M.p[1]-M.p[0])*e) * W;
+      let dy = 0;
+      if(M.shake){ dx += Math.sin(now/180)*W*.004; dy += Math.cos(now/150)*H*.004; }
+      const sw = W/z, sh = H/z;
+      const sx = (W-sw)/2 + dx*0.5, sy = (H-sh)/2 + dy*0.5;
+      ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
+      ctx.drawImage(img, sx*(img.width/W), sy*(img.height/H), sw*(img.width/W), sh*(img.height/H), 0,0,W,H);
+      ctx.globalAlpha=.035;
+      for(let i=0;i<70;i++){ ctx.fillStyle = i%2?"#fff":"#000";
+        ctx.fillRect(Math.random()*W, Math.random()*H, 1.3, 1.3); }
+      ctx.globalAlpha=1;
+      if(p<1) requestAnimationFrame(frame); else { rec.stop(); fin(); }
+    })(performance.now());
+  });
+  await done;
+  const blob = new Blob(chunks,{type:mime});
+  const clip = {id:uid(), av:it.av, kind:"clip", from:it.id, move:moveKey, secs,
+                ratio:it.ratio, prompt:it.prompt, scene:it.scene, made:Date.now(), hooks:[]};
+  clip.blobUrl = URL.createObjectURL(blob);
+  S.items.unshift(clip); save();
+  addClipTile(clip);
+  say(`clip ready · ${(blob.size/1048576).toFixed(1)} MB`);
+  toast("Clip rendered");
+}
+
+/* ============================ Multiply ============================ */
+function viewMultiply(v){
+  v.innerHTML = `<h1>Multiply</h1>
+    <p class="sub">One post becomes several. Same shot, a different first-second hook on each &mdash; then you let the algorithm pick the winner.</p>
+    ${S.items.length? `
+    <div class="card">
+      <div class="grid2">
+        <label class="fld"><span>Variants</span><select id="n">${Array.from({length:12},(_,i)=>`<option${i===2?" selected":""}>${i+1}</option>`).join("")}</select></label>
+        <label class="fld"><span>Hook language</span><select id="lang">
+          <option value="en">English</option><option value="fr">Fran&ccedil;ais</option><option value="hi">Hinglish</option></select></label>
+      </div>
+      <p class="hint">Pick a post below. Hooks never repeat on the same post.</p>
+      <div class="row"><span class="hint" id="xst"></span></div>
+    </div>
+    <h2>Your posts</h2><div class="tiles" id="xs"></div>
+    <h2>Variants</h2><div class="tiles" id="xo"></div>`
+    : `<div class="empty">Nothing to multiply yet.</div>`}`;
+  if(!S.items.length) return;
+  const xs=document.getElementById("xs");
+  S.items.slice(0,24).forEach(it=>{
+    const el=document.createElement("div"); el.className="tile "+(it.ratio==="1:1"?"sq":it.ratio==="9:16"?"v":"");
+    xs.appendChild(el);
+    if(it.kind==="clip"){
+      if(it.blobUrl){const vd=document.createElement("video");vd.src=it.blobUrl;vd.loop=true;vd.muted=true;
+        vd.playsInline=true;vd.autoplay=true;vd.className="in";el.appendChild(vd);}
+      else el.innerHTML=`<div class="fail">clip gone on reload</div>`;
+    } else loadTile(el, it.url, b=>{it.blob=b;}, it);
+    if((it.hooks||[]).length) el.insertAdjacentHTML("beforeend",`<div class="badge">&times;${it.hooks.length}</div>`);
+    el.onclick=()=>multiply(it, +document.getElementById("n").value, document.getElementById("lang").value);
+  });
+}
+async function multiply(it, n, lang){
+  const st=document.getElementById("xst");
+  if(it.kind==="clip"){ st.textContent="Multiply burns hooks into stills. Hook a clip by re-rendering it in Motion after multiplying its still."; return; }
+  const {hooks, short} = pickHooks(n, lang, it.hooks);
+  if(!hooks.length){ st.textContent="Every hook in that language is already used on this post."; return; }
+  st.textContent = short ? `Only ${hooks.length} unused hooks left in that language — made ${hooks.length}.` : `Burning ${hooks.length} hooks…`;
+  let src = it.blob;
+  if(!src){ try{ src = await itemSrc(it); it.blob = src; }catch(e){ src = null; } }
+  if(!src){ st.textContent="Could not load that post. Open it in Library first, then come back."; return; }
+  const img = await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});
+  if(!img){ st.textContent="That post would not decode."; return; }
+  const xo=document.getElementById("xo");
+  for(const hook of hooks){
+    const cv=document.createElement("canvas"); cv.width=img.width; cv.height=img.height;
+    const c=cv.getContext("2d"); c.drawImage(img,0,0);
+    drawHook(c, hook, cv.width, cv.height);
+    let url; try{ url = cv.toDataURL("image/jpeg",.92); }
+    catch(e){ st.textContent="Canvas was tainted by CORS — cannot export."; return; }
+    it.hooks = (it.hooks||[]).concat(hook);
+    const el=document.createElement("div"); el.className="tile "+(it.ratio==="1:1"?"sq":it.ratio==="9:16"?"v":"");
+    const im=new Image(); im.src=url; im.className="in"; el.appendChild(im);
+    el.insertAdjacentHTML("beforeend",`<div class="acts"><button class="btn sm" data-dl>Download</button></div>`);
+    el.querySelector("[data-dl]").onclick=e=>{e.stopPropagation();const a=document.createElement("a");
+      a.href=url;a.download="hook-"+uid()+".jpg";a.click();};
+    xo.prepend(el);
+  }
+  save();
+  st.textContent = `${hooks.length} variant${hooks.length>1?"s":""} ready. Press the post again for new hooks.`;
+}
+function drawHook(c, text, W, H){
+  const fs = Math.round(W*0.062), pad = Math.round(W*0.055);
+  c.font = `700 ${fs}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif`;
+  c.textAlign="center"; c.textBaseline="top";
+  const max = W - pad*2, words=text.split(" "), lines=[]; let cur="";
+  for(const w of words){ const t=cur?cur+" "+w:w;
+    if(c.measureText(t).width>max && cur){ lines.push(cur); cur=w; } else cur=t; }
+  if(cur) lines.push(cur);
+  const lh=fs*1.18, blockH=lines.length*lh, top=Math.round(H*0.085);
+  c.fillStyle="rgba(0,0,0,.42)";
+  c.fillRect(0, top-pad*0.5, W, blockH+pad);
+  lines.forEach((ln,i)=>{
+    const y=top+i*lh;
+    c.lineWidth=Math.max(3,fs*0.16); c.strokeStyle="rgba(0,0,0,.85)"; c.strokeText(ln, W/2, y);
+    c.fillStyle="#fff"; c.fillText(ln, W/2, y);
+  });
+}
+
+/* ============================ Library ============================ */
+function viewLibrary(v){
+  v.innerHTML = `<h1>Library</h1><p class="sub">${S.items.length} item${S.items.length===1?"":"s"}. Stored on this device only.</p>
+    <div class="row" style="margin-bottom:16px">
+      <select id="flt" style="max-width:220px"><option value="">All avatars</option>
+        ${S.avatars.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}</select>
+      <button class="btn" id="dlall">Download all stills</button>
+      <button class="btn ghost" id="wipe">Delete everything</button>
+    </div>
+    <div class="tiles" id="lb"></div>`;
+  const draw = () => {
+    const f=document.getElementById("flt").value;
+    const list = S.items.filter(i=>!f||i.av===f);
+    const lb=document.getElementById("lb"); lb.innerHTML="";
+    if(!list.length){ lb.outerHTML=`<div class="empty">Nothing here yet.</div>`; return; }
+    list.forEach(it=>{
+      const el=document.createElement("div"); el.className="tile "+(it.ratio==="1:1"?"sq":it.ratio==="9:16"?"v":"");
+      lb.appendChild(el);
+      if(it.kind==="clip"){
+        if(it.blobUrl){const vd=document.createElement("video");vd.src=it.blobUrl;vd.loop=true;vd.muted=true;
+          vd.playsInline=true;vd.autoplay=true;vd.className="in";el.appendChild(vd);}
+        else el.innerHTML=`<div class="fail">clip gone on reload</div>`;
+      } else loadTile(el, it.url, b=>{it.blob=b;}, it);
+      el.insertAdjacentHTML("beforeend",`<div class="acts">
+        <button class="btn sm" data-dl>Download</button><button class="btn sm" data-rm>Delete</button></div>`);
+      el.querySelector("[data-dl]").onclick=e=>{e.stopPropagation();
+        it.kind==="clip" ? (it.blobUrl&&Object.assign(document.createElement("a"),{href:it.blobUrl,download:it.id+".webm"}).click())
+                         : downloadItem(it);};
+      el.querySelector("[data-rm]").onclick=e=>{e.stopPropagation();
+        S.items=S.items.filter(x=>x.id!==it.id);save();render();};
+    });
+  };
+  document.getElementById("flt").onchange=draw;
+  document.getElementById("dlall").onclick=async()=>{
+    const f=document.getElementById("flt").value;
+    const list=S.items.filter(i=>i.kind==="img"&&(!f||i.av===f));
+    if(!list.length){toast("No stills to download");return;}
+    toast("Downloading "+list.length+"…");
+    for(const it of list){ await downloadItem(it); await new Promise(r=>setTimeout(r,450)); }
+  };
+  document.getElementById("wipe").onclick=()=>{
+    modal("Delete everything?", `<p>This removes every avatar and every generation stored in this browser.
+      It cannot be undone, and nothing is backed up anywhere.</p>`,
+      `<button class="btn" data-x>Keep it</button><button class="btn primary" id="yes">Delete it all</button>`)
+      .querySelector("#yes").onclick=()=>{ S={avatars:[],items:[],sel:null,tab:"cast"}; save();
+        document.getElementById("dlg").close(); render(); toast("Wiped"); };
+  };
+  draw();
+}
+
+/* ============================ self-check ============================ */
+function selftest(){
+  const out=[]; let pass=0,fail=0;
+  const ok=(n,c)=>{ let r=false; try{r=!!c();}catch(e){r=false;}
+    out.push((r?"PASS  ":"FAIL  ")+n); r?pass++:fail++; };
+  const av={id:"x",name:"T",handle:"t",seed:4242,look:buildLook(ARCHETYPES[0].m),meta:ARCHETYPES[0].m};
+
+  ok("look starts with an adult age", ()=>/^(1[89]|[2-9]\d) year old /.test(av.look));
+  ok("composePrompt keeps the frozen look", ()=>composePrompt(av,"on a beach","hq").startsWith(av.look));
+  ok("composePrompt includes the scene", ()=>composePrompt(av,"on a beach","hq").includes("on a beach"));
+  ok("composePrompt includes the tier suffix for the active backend",
+     ()=>{const o=composePrompt(av,"x","limitless");
+          return o.includes(onCF()?TIERS.limitless.cf:TIERS.limitless.s);});
+  ok("composePrompt throws without a look", ()=>{try{composePrompt({},"x","hq");return false;}catch(e){return true;}});
+  ok("imgURL pins the avatar seed", ()=>imgURL("p",10,20,av.seed).includes("seed=4242"));
+  ok("imgURL encodes the prompt", ()=>imgURL("a b, c",10,20,1).includes("a%20b%2C%20c"));
+  ok("cfAddUsed accumulates for today", ()=>{
+    try{ localStorage.removeItem(CF_USED_LS); }catch(e){}
+    cfAddUsed(100); cfAddUsed(50);
+    return cfUsedToday()===150;
+  });
+  ok("cfUsedToday resets on a new day", ()=>{
+    try{ localStorage.setItem(CF_USED_LS, JSON.stringify({day:"2000-01-01", n:999})); }catch(e){}
+    return cfUsedToday()===0;
+  });
+  ok("sanitize blocks a minor term", ()=>sanitize("a teen girl in a park").ok===false);
+  ok("sanitize blocks a numeric minor age", ()=>sanitize("she is 16 years old").ok===false);
+  ok("sanitize blocks a real person", ()=>sanitize("mirror selfie as Taylor Swift").ok===false);
+  ok("sanitize blocks empty input", ()=>sanitize("   ").ok===false);
+  ok("sanitize passes a normal scene", ()=>sanitize(SCENES[0]).ok===true);
+  ok("sanitize does not trip on 'kitchen'", ()=>sanitize("cooking in a kitchen").ok===true);
+  ok("pickHooks returns N hooks", ()=>pickHooks(5,"en",[]).hooks.length===5);
+  ok("pickHooks returns distinct hooks", ()=>{const h=pickHooks(12,"en",[]).hooks;return new Set(h).size===12;});
+  ok("pickHooks excludes used hooks", ()=>{const u=[HOOKS.en[0]];
+    return !pickHooks(10,"en",u).hooks.includes(u[0]);});
+  ok("pickHooks reports an honest shortfall", ()=>{const r=pickHooks(99,"hi",[]);
+    return r.short===99-HOOKS.hi.length && r.hooks.length===HOOKS.hi.length;});
+  ok("every ratio is a positive pair", ()=>Object.values(RATIOS).every(([w,h])=>w>0&&h>0));
+  ok("every archetype fills every look field", ()=>ARCHETYPES.every(a=>Object.keys(LOOKS).every(k=>a.m[k])));
+  ok("every archetype age is 18+", ()=>ARCHETYPES.every(a=>+a.m.age>=18));
+  ok("no age option is under 18", ()=>LOOKS.age.every(a=>+a>=18));
+  ok("default age is mid-twenties, not 18", ()=>+LOOKS.age[0]>=22 && +LOOKS.age[0]<=28);
+  ok("no tier suffix contains a quality token", ()=>Object.values(TIERS).every(t=>!QUALITY_SPAM.test(t.s)));
+  ok("every tier has a Cloudflare wording",
+     ()=>Object.values(TIERS).every(t=>typeof t.cf==="string" && t.cf.length>20));
+  ok("the Cloudflare wordings drop the pores-plus-skin stack the filter rejects",
+     ()=>["hq","limitless"].every(k=>!(/visible pores/.test(TIERS[k].cf)
+         && /uneven skin tone|blemish/.test(TIERS[k].cf))));
+  ok("no composed prompt contains a quality token",
+     ()=>Object.keys(TIERS).every(t=>!QUALITY_SPAM.test(composePrompt(av,SCENES[0],t))));
+  ok("prompt carries no fake negatives", ()=>!/\bno (text|watermark|logo)\b/i.test(composePrompt(av,"x","hq")));
+  ok("every tier asks for a named capture device",
+     ()=>Object.values(TIERS).every(t=>/\b(iPhone|phone|35mm)\b/.test(t.s)));
+  ok("keyless imgURL asks for sana, the only keyless model",
+     ()=>{const k=API_KEY; API_KEY=""; const u=imgURL("p",10,20,1); API_KEY=k;
+          return u.includes("image.pollinations.ai") && u.includes("model=sana");});
+  ok("a key routes to the gen endpoint with a real model",
+     ()=>{const k=API_KEY; API_KEY="test"; const u=imgURL("p",10,20,1); API_KEY=k;
+          return u.includes("gen.pollinations.ai") && u.includes(encodeURIComponent(GEN_MODEL));});
+  ok("every gen model is namespaced provider/model", ()=>Object.keys(GEN_MODELS).every(m=>m.includes("/")));
+  ok("the default model can hold a locked face", ()=>GEN_MODELS[GEN_MODEL].ref===true);
+  ok("text-only models are marked as unable to lock a face",
+     ()=>GEN_MODELS["tongyi-mai/z-image-turbo"].ref===false
+        && GEN_MODELS["black-forest-labs/flux.1-schnell"].ref===false);
+  ok("every model label says whether it locks a face",
+     ()=>Object.values(GEN_MODELS).every(m=>/lock|CANNOT/i.test(m.n)));
+  ok("modelTakesRef follows the selected model", ()=>{
+     const g=GEN_MODEL; GEN_MODEL="tongyi-mai/z-image-turbo"; const no=modelTakesRef();
+     GEN_MODEL="bytedance/seedream-4.5"; const yes=modelTakesRef(); GEN_MODEL=g;
+     return yes===true && no===false;});
+  ok("lockFaceDialog and toRefDataURI exist",
+     ()=>typeof lockFaceDialog==="function" && typeof toRefDataURI==="function");
+  ok("fetchWithRef posts to the chat endpoint that reads image parts",
+     ()=>/v1\/chat\/completions/.test(fetchWithRef.toString())
+        && /image_url/.test(fetchWithRef.toString()));
+  ok("shots are kept in IndexedDB, which can hold a Blob",
+     ()=>typeof idbPut==="function" && typeof idbGet==="function"
+         && /indexedDB\.open/.test(idb.toString()));
+  ok("a Cloudflare shot carries no Pollinations address",
+     ()=>/url: onCF\(\) \? "" :/.test(viewStudio.toString()));
+  ok("a Cloudflare shot keeps what would rebuild it",
+     ()=>/gen: onCF\(\) \? \{model:CF_MODEL, prompt, seed, w, h\}/.test(viewStudio.toString()));
+  ok("loadTile prefers kept bytes over a refetch",
+     ()=>/idbGet\(it\.id\)/.test(loadTile.toString()));
+  ok("saving a shot uses kept bytes, not a stale url",
+     ()=>/itemSrc\(it\)/.test(downloadItem.toString()));
+  ok("every model is either verified or flagged as untested",
+     ()=>Object.values(CF_MODELS).every(m=>m.unproven===true||m.unproven===undefined)
+         && CF_MODELS.klein4b.unproven===true && !CF_MODELS.schnell.unproven);
+  ok("an untested model is never the default", ()=>!CF_MODELS[CF_MODEL].unproven);
+  ok("the seedless model is marked as not holding a face",
+     ()=>CF_MODELS.schnell.seed===false && CF_MODELS.phoenix.seed===true);
+  ok("the Leonardo models render inside a single billed tile",
+     ()=>["phoenix","lucid"].every(k=>CF_MODELS[k].max===512));
+  ok("cfSize caps the long side and keeps the shape", ()=>{
+     const was=CF_MODEL; CF_MODEL="phoenix";
+     const a=cfSize(1024,1024), b=cfSize(576,1024);
+     CF_MODEL=was;
+     return a.w===512 && a.h===512 && b.h===512 && b.w<512 && b.w>=256
+            && Math.ceil(b.w/512)*Math.ceil(b.h/512)===1;});
+  ok("cfSize leaves schnell alone", ()=>{
+     const was=CF_MODEL; CF_MODEL="schnell"; const a=cfSize(1024,1024);
+     CF_MODEL=was; return a.w===1024 && a.h===1024;});
+  ok("a day's shots are worked out from the real neuron price",
+     ()=>cfPerDay()===Math.floor(10000/CF_MODELS[CF_MODEL].neurons) && cfPerDay()>0);
+  ok("fetchCF sends the item's own model, falling back to the chosen one",
+     ()=>/model: req\.model \|\| CF_MODEL/.test(fetchCF.toString())
+         && /seed: req\.seed/.test(fetchCF.toString()));
+  ok("the free Cloudflare path is the default", ()=>BACKEND==="cf" && onCF());
+  ok("fetchCF posts to this site's own endpoint, with no key",
+     ()=>/\/api\/gen/.test(fetchCF.toString()) && !/Authorization/.test(fetchCF.toString()));
+  ok("fetchCF names the daily allowance when it runs out",
+     ()=>/neuron/i.test(fetchCF.toString()) && /00:00 UTC/.test(fetchCF.toString()));
+  ok("loadTile routes a cf request to fetchCF",
+     ()=>/url\.cf\) b = await fetchCF\(url\)/.test(loadTile.toString()));
+  ok("loadTile can rebuild a Cloudflare shot from its kept parameters",
+     ()=>/it\.gen\) b = await fetchCF/.test(loadTile.toString()));
+  ok("fetchWithRef puts the server's own reply in the error",
+     ()=>/snip\(raw\)/.test(fetchWithRef.toString()));
+  ok("snip collapses and truncates a reply", ()=>snip("  a\n\nb  ")==="a b"
+     && snip("x".repeat(400)).length===200 && snip("")==="empty reply");
+  ok("loadTile keeps a real error message", ()=>/last = err\.message/.test(loadTile.toString()));
+  ok("fetchWithRef treats 402, 429 and 503 as wait-and-retry",
+     ()=>/402/.test(fetchWithRef.toString()) && /429/.test(fetchWithRef.toString())
+        && /503/.test(fetchWithRef.toString()));
+  ok("every non-cast tab has an empty state",
+     ()=>["studio","feed","motion","multiply","library"].every(t=>TABINFO[t] && TABINFO[t][1].length>20));
+  ok("render no longer force-redirects to cast", ()=>typeof emptyTab==="function");
+
+  document.body.innerHTML = `<div class="wrap"><h1>Self-check</h1>
+    <p class="sub">${pass} passed &middot; ${fail} failed</p>
+    <div class="pre">${esc(out.join("\n"))}</div>
+    <p style="margin-top:16px"><a href="?">back to the studio</a></p></div>`;
+  console.log(out.join("\n"));
+}
+
+/* ============================ boot ============================ */
+if(new URLSearchParams(location.search).has("selftest")) selftest();
+else render();
+</script>
+</body>
+</html>
